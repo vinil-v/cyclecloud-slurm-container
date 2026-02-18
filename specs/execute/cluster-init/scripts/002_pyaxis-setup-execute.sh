@@ -12,5 +12,11 @@ mkdir -p /usr/lib64/slurm
 cp -fv $SHARED_DIR/spank_pyxis.so /usr/lib64/slurm
 chmod +x /usr/lib64/slurm/spank_pyxis.so
 
-ln -s /sched/plugstack.conf /etc/slurm/plugstack.conf
-ln -s /sched/plugstack.conf.d /etc/slurm/plugstack.conf.d
+# Check to see if these have been linked, if not link them
+if [ ! -e /etc/slurm/plugstack.conf ] && [ ! -L /etc/slurm/plugstack.conf ]; then
+    ln -s /sched/plugstack.conf /etc/slurm/plugstack.conf
+fi
+
+if [ ! -e /etc/slurm/plugstack.conf.d ] && [ ! -L /etc/slurm/plugstack.conf.d ]; then
+    ln -s /sched/plugstack.conf.d /etc/slurm/plugstack.conf.d
+fi
