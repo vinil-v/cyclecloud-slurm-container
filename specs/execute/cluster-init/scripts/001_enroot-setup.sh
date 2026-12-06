@@ -35,7 +35,15 @@ ENROOT_SQUASH_OPTIONS -noI -noD -noF -noX -no-duplicates
 ENROOT_MOUNT_HOME y
 ENROOT_RESTRICT_DEV y
 ENROOT_ROOTFS_WRITABLE y
-MELLANOX_VISIBLE_DEVICES all
 EOF
+
+# Pass the InfiniBand devices into Enroot containers (multi-node NCCL/MPI) only
+# on nodes that have InfiniBand. On VMs that only have
+# an Ethernet-only Mellanox card, Enroot's Mellanox hook fails (no
+# /sys/class/infiniband_mad) and every Enroot/pyxis container fails with it.
+# link_layer is the port type, not its state, so it is reliable at boot.
+if grep -qs InfiniBand /sys/class/infiniband/*/ports/*/link_layer; then
+    echo "MELLANOX_VISIBLE_DEVICES all" >> /etc/enroot/enroot.conf
+fi
 
 cp -fv /usr/share/enroot/hooks.d/50-slurm-pmi.sh /usr/share/enroot/hooks.d/50-slurm-pytorch.sh /etc/enroot/hooks.d
